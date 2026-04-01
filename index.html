@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base href="./">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Routine Tracker</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --card: #171717;
+    --border: #292929;
+    --text: #eaeaea;
+    --text-secondary: #888;
+    --text-muted: #555;
+    --green: #22c55e;
+    --green-dim: rgba(34,197,94,0.12);
+    --green-border: rgba(34,197,94,0.3);
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 4rem;
+  }
+
+  .greeting { font-size: 12px; color: var(--text-muted); letter-spacing: 0.04em; margin-bottom: 2px; }
+  .hero-title { font-size: 22px; font-weight: 500; margin-bottom: 1.25rem; }
+
+  .ring-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  .ring-wrap { position: relative; width: 96px; height: 96px; flex-shrink: 0; }
+  .ring-wrap svg { transform: rotate(-90deg); }
+  .ring-center {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .ring-pct { font-size: 20px; font-weight: 500; line-height: 1; }
+  .ring-sublabel { font-size: 10px; color: var(--text-muted); margin-top: 2px; letter-spacing: 0.05em; text-transform: uppercase; }
+
+  .ring-info { flex: 1; }
+  .ring-stat { margin-bottom: 10px; }
+  .ring-stat:last-child { margin-bottom: 0; }
+  .stat-row { display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .stat-name { font-size: 12px; color: var(--text-secondary); }
+  .stat-val { font-size: 12px; font-weight: 500; color: var(--green); }
+  .mini-bar-bg { background: var(--border); border-radius: 100px; height: 3px; overflow: hidden; }
+  .mini-bar-fg { height: 100%; background: var(--green); border-radius: 100px; transition: width 0.5s ease; }
+
+  .tab-bar { display: flex; gap: 6px; margin: 1.25rem 0 0.75rem; flex-wrap: wrap; }
+  .tab {
+    padding: 6px 14px; border-radius: 100px; font-size: 13px; cursor: pointer;
+    border: 1px solid var(--border); background: transparent; color: var(--text-secondary);
+    font-family: 'Inter', sans-serif; transition: all 0.15s;
+  }
+  .tab.active { background: var(--text); border-color: var(--text); color: var(--bg); font-weight: 500; }
+  .tab:hover:not(.active) { border-color: var(--text-secondary); }
+
+  .section-head { display: flex; align-items: center; gap: 8px; padding: 1rem 0 0.5rem; }
+  .section-icon {
+    width: 26px; height: 26px; border-radius: 8px;
+    background: #1f1f1f; border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center; font-size: 14px;
+  }
+  .section-name { font-size: 11px; font-weight: 500; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.08em; }
+  .section-count { margin-left: auto; font-size: 11px; color: var(--text-muted); }
+
+  .task {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 6px;
+    cursor: pointer; transition: all 0.15s; user-select: none;
+  }
+  .task:hover { background: #1f1f1f; }
+  .task.done { border-color: var(--green-border); opacity: 0.55; }
+  .task.done .task-name { text-decoration: line-through; color: var(--text-muted); }
+
+  .task-emoji {
+    font-size: 16px; width: 34px; height: 34px; background: #1f1f1f;
+    border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; border: 1px solid var(--border);
+  }
+  .task-body { flex: 1; min-width: 0; }
+  .task-name { font-size: 14px; color: var(--text); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .task-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+  .check {
+    width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--border);
+    background: transparent; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    transition: all 0.18s;
+  }
+  .task.done .check { background: var(--green); border-color: var(--green); }
+  .check svg { opacity: 0; transition: opacity 0.12s; }
+  .task.done .check svg { opacity: 1; }
+
+  .done-banner {
+    display: none; margin-top: 1.25rem; background: var(--green-dim);
+    border: 1px solid var(--green-border); border-radius: var(--radius);
+    padding: 1.25rem; text-align: center;
+  }
+  .done-banner.show { display: block; }
+  .done-big { font-size: 28px; margin-bottom: 4px; }
+  .done-text { font-size: 14px; font-weight: 500; color: var(--green); }
+  .done-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  .streak-card {
+    margin-top: 1.25rem; background: var(--card);
+    border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem;
+  }
+  .streak-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .streak-label { font-size: 13px; font-weight: 500; }
+  .streak-badge {
+    background: var(--green-dim); border: 1px solid var(--green-border);
+    border-radius: 100px; padding: 3px 10px; font-size: 11px; color: var(--green);
+  }
+  .week-days { display: flex; gap: 6px; }
+  .week-day { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .wd-label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); font-weight: 500; }
+  .wd-ring {
+    width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .wd-ring.done { border-color: var(--green-border); background: var(--green-dim); }
+  .wd-ring.today { border: 2px solid var(--text); }
+  .wd-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border); }
+  .wd-ring.done .wd-dot { background: var(--green); }
+  .wd-ring.today .wd-dot { background: var(--text); }
+
+  .reset-btn {
+    display: block; margin-top: 1rem; width: 100%; padding: 11px;
+    background: transparent; border: 1px solid var(--border); border-radius: var(--radius);
+    color: var(--text-secondary); font-size: 13px; font-family: 'Inter', sans-serif;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .reset-btn:hover { background: #1f1f1f; color: var(--text); }
+
+  .pop { animation: pop 0.18s ease; }
+  @keyframes pop { 0%{transform:scale(1)} 50%{transform:scale(1.35)} 100%{transform:scale(1)} }
+
+  .confetti-dot {
+    position: fixed; width: 5px; height: 5px; border-radius: 50%;
+    pointer-events: none; z-index: 9999; animation: cfall 0.8s ease-out forwards;
+  }
+  @keyframes cfall { 0%{transform:translateY(0) scale(1);opacity:1} 100%{transform:translateY(80px) scale(0.2);opacity:0} }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+
+<script>
+const tasks = [
+  {id:"1",emoji:"🌅",name:"Walk",time:"06:00 AM",dur:"10 min",cat:"morning",done:false},
+  {id:"2",emoji:"💧",name:"Hot water with lemon",time:"06:10 AM",dur:"2 min",cat:"morning",done:false},
+  {id:"3",emoji:"🧘",name:"Meditate",time:"06:15 AM",dur:"5 min",cat:"morning",done:false},
+  {id:"4",emoji:"🍳",name:"Breakfast – home made",time:"07:00 AM",dur:"20 min",cat:"morning",done:false},
+  {id:"5",emoji:"🍱",name:"Lunch – home made",time:"12:00 PM",dur:"20 min",cat:"afternoon",done:false},
+  {id:"6",emoji:"🥛",name:"Probiotic – curd",time:"01:00 PM",dur:"5 min",cat:"afternoon",done:false},
+  {id:"7",emoji:"😴",name:"Rest",time:"02:00 PM",dur:"30 min",cat:"afternoon",done:false},
+  {id:"8",emoji:"🚶",name:"Walk",time:"05:00 PM",dur:"45 min",cat:"evening",done:false},
+  {id:"9",emoji:"🥗",name:"Healthy snacks",time:"08:00 PM",dur:"10 min",cat:"evening",done:false},
+  {id:"10",emoji:"🌙",name:"Healthy dinner",time:"09:30 PM",dur:"30 min",cat:"evening",done:false},
+  {id:"11",emoji:"👟",name:"15,000 steps goal",time:"All day",dur:"",cat:"evening",done:false},
+  {id:"12",emoji:"🧁",name:"No sugar · No junk",time:"All day",dur:"",cat:"evening",done:false},
+];
+
+const catMeta = {morning:{icon:"☀️",label:"Morning"},afternoon:{icon:"🌤️",label:"Afternoon"},evening:{icon:"🌙",label:"Evening"}};
+const tabList = ["All","Morning","Afternoon","Evening"];
+let activeTab = "All";
+
+const weekDays = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const d = new Date().getDay();
+const todayIdx = d===0?6:d-1;
+const streakDone = [true,true,true,true,false,false,false];
+
+function byCat(c){return tasks.filter(t=>t.cat===c)}
+function doneCount(c){return byCat(c).filter(t=>t.done).length}
+function totalCount(c){return byCat(c).length}
+
+function spawnConfetti(x,y){
+  const colors=["#22c55e","#4ade80","#86efac","#16a34a","#15803d"];
+  for(let i=0;i<12;i++){
+    const dot=document.createElement("div");
+    dot.className="confetti-dot";
+    dot.style.left=(x+(Math.random()-0.5)*40)+"px";
+    dot.style.top=(y+(Math.random()-0.5)*20)+"px";
+    dot.style.background=colors[Math.floor(Math.random()*colors.length)];
+    document.body.appendChild(dot);
+    setTimeout(()=>dot.remove(),900);
+  }
+}
+
+function render(){
+  const total=tasks.length, done=tasks.filter(t=>t.done).length;
+  const pct=Math.round((done/total)*100);
+  const allDone=done===total;
+  const r=38, circ=2*Math.PI*r, offset=circ-(pct/100)*circ;
+
+  const filtered = activeTab==="All"?tasks:tasks.filter(t=>t.cat===activeTab.toLowerCase());
+  const cats = activeTab==="All"?["morning","afternoon","evening"]:[activeTab.toLowerCase()];
+
+  let html=`
+    <p class="greeting">Good morning</p>
+    <h1 class="hero-title">My routine</h1>
+
+    <div class="ring-card">
+      <div class="ring-wrap">
+        <svg width="96" height="96">
+          <circle cx="48" cy="48" r="${r}" fill="none" stroke="var(--border)" stroke-width="5"/>
+          <circle cx="48" cy="48" r="${r}" fill="none" stroke="var(--green)" stroke-width="5"
+            stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"
+            style="transition:stroke-dashoffset 0.5s ease"/>
+        </svg>
+        <div class="ring-center">
+          <span class="ring-pct">${pct}%</span>
+          <span class="ring-sublabel">Today</span>
+        </div>
+      </div>
+      <div class="ring-info">`;
+
+  ["morning","afternoon","evening"].forEach(c=>{
+    html+=`<div class="ring-stat">
+      <div class="stat-row"><span class="stat-name">${catMeta[c].label}</span><span class="stat-val">${doneCount(c)}/${totalCount(c)}</span></div>
+      <div class="mini-bar-bg"><div class="mini-bar-fg" style="width:${totalCount(c)?doneCount(c)/totalCount(c)*100:0}%"></div></div>
+    </div>`;
+  });
+
+  html+=`</div></div>`;
+
+  // Tabs
+  html+=`<div class="tab-bar">`;
+  tabList.forEach(t=>{
+    html+=`<button class="tab${activeTab===t?" active":""}" onclick="setTab('${t}')">${t}</button>`;
+  });
+  html+=`</div>`;
+
+  // Sections
+  cats.forEach(cat=>{
+    const catTasks=filtered.filter(t=>t.cat===cat);
+    if(!catTasks.length)return;
+    html+=`<div class="section-head">
+      <div class="section-icon">${catMeta[cat].icon}</div>
+      <span class="section-name">${catMeta[cat].label}</span>
+      <span class="section-count">${doneCount(cat)} / ${totalCount(cat)}</span>
+    </div>`;
+    catTasks.forEach(task=>{
+      html+=`<div class="task${task.done?" done":""}" onclick="toggle('${task.id}',event)">
+        <div class="task-emoji">${task.emoji}</div>
+        <div class="task-body">
+          <div class="task-name">${task.name}</div>
+          <div class="task-sub">${task.time}${task.dur?" · "+task.dur:""}</div>
+        </div>
+        <div class="check">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0d0d0d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+      </div>`;
+    });
+  });
+
+  // Done banner
+  html+=`<div class="done-banner${allDone?" show":""}">
+    <div class="done-big">🏆</div>
+    <div class="done-text">Goal achieved!</div>
+    <div class="done-sub">All routines completed for today</div>
+  </div>`;
+
+  // Streak
+  html+=`<div class="streak-card"><div class="streak-top">
+    <span class="streak-label">Weekly activity</span>
+    <span class="streak-badge">4 day streak</span>
+  </div><div class="week-days">`;
+  weekDays.forEach((day,i)=>{
+    const isDone=streakDone[i], isToday=i===todayIdx;
+    let cls="wd-ring";
+    if(isDone)cls+=" done";
+    if(isToday)cls+=" today";
+    html+=`<div class="week-day"><span class="wd-label">${day}</span><div class="${cls}"><div class="wd-dot"></div></div></div>`;
+  });
+  html+=`</div></div>`;
+
+  html+=`<button class="reset-btn" onclick="resetAll()">Reset today</button>`;
+
+  document.getElementById("app").innerHTML=html;
+}
+
+function toggle(id,e){
+  const t=tasks.find(t=>t.id===id);
+  t.done=!t.done;
+  if(t.done)spawnConfetti(e.clientX,e.clientY);
+  render();
+}
+
+function setTab(t){activeTab=t;render();}
+function resetAll(){tasks.forEach(t=>t.done=false);render();}
+
+render();
+</script>
+</body>
+</html>
